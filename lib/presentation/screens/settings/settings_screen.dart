@@ -432,7 +432,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             DropdownButtonFormField<String>(
               initialValue: settings.defaultMode,
               decoration: InputDecoration(labelText: l10n.defaultMode),
-              items: kCommonModes
+              items: modesWith(settings.defaultMode)
                   .map((m) => DropdownMenuItem(value: m, child: Text(m)))
                   .toList(),
               onChanged: (v) {

@@ -390,7 +390,7 @@ class _ContestLogScreenState extends ConsumerState<ContestLogScreen> {
                         child: DropdownButton<String>(
                           value: mode,
                           isDense: true,
-                          items: kCommonModes
+                          items: modesWith(mode)
                               .map((m) =>
                                   DropdownMenuItem(value: m, child: Text(m)))
                               .toList(),
@@ -863,7 +863,7 @@ class _ContestLogScreenState extends ConsumerState<ContestLogScreen> {
                     _callsignCtrl.clear();
                     return;
                   }
-                  final mode = matchModeCommand(v, kCommonModes);
+                  final mode = matchModeCommand(v, kAllModes);
                   if (mode != null) {
                     setState(() => _mode = mode);
                     _callsignCtrl.clear();
@@ -930,9 +930,11 @@ class _ContestLogScreenState extends ConsumerState<ContestLogScreen> {
                       child: DropdownButton<String>(
                         value: _mode,
                         isDense: true,
-                        items: kCommonModes
-                            .map((m) =>
-                                DropdownMenuItem(value: m, child: Text(m)))
+                        isExpanded: true,
+                        items: modesWith(_mode)
+                            .map((m) => DropdownMenuItem(
+                                value: m,
+                                child: Text(m, overflow: TextOverflow.ellipsis)))
                             .toList(),
                         onChanged: (v) {
                           if (v != null) setState(() => _mode = v);

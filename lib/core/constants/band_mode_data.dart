@@ -1,3 +1,5 @@
+import 'adif_modes.dart';
+
 /// Longest wavelength first, as a band plan reads. The microwave bands
 /// (23cm and up) are for ATV, EME, tropo and satellite work.
 const List<String> kCommonBands = [
@@ -31,15 +33,37 @@ const Map<String, double> kBandCenterFreqMhz = {
   '1.25cm': 24048.200,
 };
 
+/// The modes most used: the short list for filters, shortcuts and spots.
+/// The log form offers [kAllModes].
 const List<String> kCommonModes = [
   'SSB', 'CW', 'FT8', 'FT4', 'FM', 'AM', 'RTTY', 'PSK31', 'JS8',
   'ATV', 'SSTV', 'MSK144', 'Q65', 'JT65', 'JT9', 'WSPR',
 ];
 
+/// Every ADIF mode: the common ones first, in their usual order, then the
+/// rest as the ADIF specification lists them. Includes modes the app has long
+/// offered as modes of their own (PSK31, JS8, FT4), which ADIF files as
+/// submodes of PSK and MFSK.
+final List<String> kAllModes = List.unmodifiable([
+  ...kCommonModes,
+  for (final m in kAdifModes)
+    if (!kCommonModes.contains(m)) m,
+]);
+
+/// The modes to offer in a dropdown while [current] is the one in use: all of
+/// them, plus [current] when it is none of them (a QSO from the server with a
+/// mode the app does not list), so that the dropdown can show it.
+List<String> modesWith(String current) =>
+    current.isEmpty || kAllModes.contains(current)
+        ? kAllModes
+        : [...kAllModes, current];
+
+/// The submodes of each mode: ADIF's, with the ones the app has always had
+/// for AM (DSB) and FM (NFM, WFM).
 const Map<String, List<String>> kSubmodes = {
-  'SSB': ['USB', 'LSB'],
-  'AM':  ['DSB', 'LSB', 'USB'],
-  'FM':  ['NFM', 'WFM'],
+  ...kAdifSubmodes,
+  'AM': ['DSB', 'LSB', 'USB'],
+  'FM': ['NFM', 'WFM'],
 };
 
 const Map<String, String> kDefaultRst = {
@@ -55,6 +79,18 @@ const Map<String, String> kDefaultRst = {
   'JT65': '-10',
   'JT9': '-10',
   'PSK31': '599',
+  'PSK': '599',
+  'MFSK': '-10',
+  'FST4': '-10',
+  'JT4': '-10',
+  'JT6M': '-10',
+  'MSK144': '-10',
+  'Q65': '-10',
+  'QRA64': '-10',
+  'FSK441': '-10',
+  'ISCAT': '-10',
+  'DIGITALVOICE': '59',
+  'ATV': '59',
 };
 
 /// The mode a spot is filtered by: USB and LSB count as SSB, the way they

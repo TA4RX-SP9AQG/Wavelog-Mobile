@@ -1271,7 +1271,7 @@ class _AddQsoScreenState extends ConsumerState<AddQsoScreen> {
             _callsignCtrl.clear();
             return;
           }
-          final mode = matchModeCommand(v, kCommonModes);
+          final mode = matchModeCommand(v, kAllModes);
           if (mode != null) {
             _onModeChanged(mode);
             _callsignCtrl.clear();
@@ -1367,7 +1367,9 @@ class _AddQsoScreenState extends ConsumerState<AddQsoScreen> {
           child: DropdownButtonFormField<String>(
             initialValue: _mode,
             decoration: InputDecoration(labelText: l10n.modeField),
-            items: kCommonModes
+            isExpanded: true,
+            menuMaxHeight: 420,
+            items: modesWith(_mode)
                 .map((m) => DropdownMenuItem(value: m, child: Text(m)))
                 .toList(),
             onChanged: (v) => v != null ? _onModeChanged(v) : null,
@@ -1379,12 +1381,22 @@ class _AddQsoScreenState extends ConsumerState<AddQsoScreen> {
             child: DropdownButtonFormField<String>(
               key: ValueKey('submode_$_mode'),
               initialValue: _submode,
+              // Names like "OLIVIA 16/1000" are long: shorten, never overflow
+              isExpanded: true,
+              menuMaxHeight: 420,
               decoration: InputDecoration(labelText: context.l10n.submodeLabel),
               items: [
                 const DropdownMenuItem<String>(
                     value: null, child: Text('—')),
+                // A submode the QSO already has, even if the list lacks it
+                if (_submode != null && !kSubmodes[_mode]!.contains(_submode))
+                  DropdownMenuItem(
+                      value: _submode,
+                      child: Text(_submode!, overflow: TextOverflow.ellipsis)),
                 ...kSubmodes[_mode]!.map(
-                    (s) => DropdownMenuItem(value: s, child: Text(s))),
+                    (s) => DropdownMenuItem(
+                        value: s,
+                        child: Text(s, overflow: TextOverflow.ellipsis))),
               ],
               onChanged: (v) {
                 setState(() => _submode = v);

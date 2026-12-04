@@ -34,7 +34,7 @@ bool isAutoLookupCallsign(String value) {
   final v = value.trim();
   return _callsignRegex.hasMatch(v) &&
       matchBandCommand(v, kCommonBands) == null &&
-      matchModeCommand(v, kCommonModes) == null;
+      matchModeCommand(v, kAllModes) == null;
 }
 
 String? validateGridSquare(String? value) {
